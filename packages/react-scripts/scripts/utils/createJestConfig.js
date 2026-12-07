@@ -52,7 +52,7 @@ module.exports = (resolve, rootDir, isEjecting) => {
     ],
     testEnvironment: 'jsdom',
     transform: {
-      "\\.(gql|graphql)$": require.resolve("jest-transform-graphql"),
+      "\\.(gql|graphql)$": resolve("config/jest/graphqlTransform.js"),
       '^.+\\.(js|jsx|mjs|cjs|ts|tsx)$': resolve(
         'config/jest/babelTransform.js'
       ),
@@ -93,6 +93,7 @@ module.exports = (resolve, rootDir, isEjecting) => {
     'coverageThreshold',
     'displayName',
     'extraGlobals',
+    'sandboxInjectedGlobals',
     'globalSetup',
     'globalTeardown',
     'moduleNameMapper',

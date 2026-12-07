@@ -92,9 +92,12 @@ function resolveJestDefaultEnvironment(name) {
       basedir: jestCLIDir,
     })
   );
-  return resolve.sync(name, {
-    basedir: jestConfigDir,
-  });
+  try {
+    return resolve.sync(name, { basedir: jestConfigDir });
+  } catch (e) {
+    // jest-environment-jsdom is a direct dependency since Jest 28
+    return resolve.sync(name, { basedir: __dirname });
+  }
 }
 let cleanArgv = [];
 let env = 'jsdom';
