@@ -2,7 +2,7 @@
 
 - Upgrade Jest from 27 to 30 (breaking)
   - Jest 28+ resolves package `exports` subpaths, which fixes `Cannot find module '@radix-ui/env-check/is-development'` and similar errors when a dependency nests a newer package
-  - `babel-jest`, `jest-resolve` and `jest-watch-typeahead` move to the Jest 30 majors. `jest-environment-jsdom@30` (jsdom 26) is now a direct dependency
+  - `babel-jest` and `jest-watch-typeahead` move to the Jest 30 majors. `jest-environment-jsdom@30` (jsdom 26) is now a direct dependency. The unused `jest-resolve` is removed
   - `cssTransform.js`, `fileTransform.js` and a new `graphqlTransform.js` return `{ code }`, which Jest 28+ requires. `jest-transform-graphql` is removed. `graphql-tag` moves to `dependencies`, because that package's peer dependency installed it before
   - `sandboxInjectedGlobals` is now an allowed `jest` override in `package.json`. Jest 30 removed `extraGlobals`, so an app that sets `extraGlobals` gets a validation warning, and the setting has no effect
   - `cra-template-typescript` uses `@types/jest` `^30.0.0`
