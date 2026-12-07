@@ -18,6 +18,7 @@
   "scripts": {
     "prettier": "npx prettier --arrow-parens always --single-quote --trailing-comma es5 --print-width 120 --no-semi --write \"template*/**/*.js\"",
     "fs-publish": "npmPublish",
+    "test": "jest config/jest scripts/utils",
     "prepublishOnly": "npx modernizr -c modernizr-config.json -d layout"
   },
   "files": [

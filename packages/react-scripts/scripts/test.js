@@ -59,6 +59,7 @@ if (
 // @remove-on-eject-begin
 // This is not necessary after eject because we embed config into package.json.
 const createJestConfig = require('./utils/createJestConfig');
+const resolveJestEnvironment = require('./utils/resolveJestEnvironment');
 const path = require('path');
 const paths = require('../config/paths');
 argv.push(
@@ -72,33 +73,6 @@ argv.push(
   )
 );
 
-// This is a very dirty workaround for https://github.com/facebook/jest/issues/5913.
-// We're trying to resolve the environment ourselves because Jest does it incorrectly.
-// TODO: remove this as soon as it's fixed in Jest.
-const resolve = require('resolve');
-function resolveJestDefaultEnvironment(name) {
-  const jestDir = path.dirname(
-    resolve.sync('jest', {
-      basedir: __dirname,
-    })
-  );
-  const jestCLIDir = path.dirname(
-    resolve.sync('jest-cli', {
-      basedir: jestDir,
-    })
-  );
-  const jestConfigDir = path.dirname(
-    resolve.sync('jest-config', {
-      basedir: jestCLIDir,
-    })
-  );
-  try {
-    return resolve.sync(name, { basedir: jestConfigDir });
-  } catch (e) {
-    // jest-environment-jsdom is a direct dependency since Jest 28
-    return resolve.sync(name, { basedir: __dirname });
-  }
-}
 let cleanArgv = [];
 let env = 'jsdom';
 let next;
@@ -115,13 +89,13 @@ do {
 argv = cleanArgv;
 let resolvedEnv;
 try {
-  resolvedEnv = resolveJestDefaultEnvironment(`jest-environment-${env}`);
+  resolvedEnv = resolveJestEnvironment(`jest-environment-${env}`);
 } catch (e) {
   // ignore
 }
 if (!resolvedEnv) {
   try {
-    resolvedEnv = resolveJestDefaultEnvironment(env);
+    resolvedEnv = resolveJestEnvironment(env);
   } catch (e) {
     // ignore
   }

@@ -1,11 +1,11 @@
 'use strict';
 
-// jest-transform-graphql returns a string, which Jest 28+ rejects.
 const loader = require('graphql-tag/loader');
 
 module.exports = {
+  // Jest 28+ needs { code }. The graphql-tag loader returns a string.
   process(src) {
-    // graphql-tag/loader calls this.cacheable()
+    // The loader calls this.cacheable(). Jest gives no webpack loader context.
     return { code: loader.call({ cacheable() {} }, src) };
   },
 };
