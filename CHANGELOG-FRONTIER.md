@@ -1,11 +1,12 @@
 ## Unreleased
 
-- Upgrade Jest from 27 to 30 (breaking)
+- Upgrade Jest from 27 to 29 (breaking). Jest 29 runs jsdom 20
   - Jest 28+ resolves package `exports` subpaths. This fixes `Cannot find module '@radix-ui/env-check/is-development'` and similar errors when a dependency nests a newer package
-  - `babel-jest` and `jest-watch-typeahead` move to the Jest 30 majors. `jest-environment-jsdom@30` (jsdom 26) is now a direct dependency. The unused `jest-resolve` is removed
+  - Jest 29, not 30: Jest 30 runs jsdom 26, which needs far larger app test changes (for example, tests can no longer fake `window.location`)
+  - `babel-jest` and `jest-watch-typeahead` move to versions for Jest 29. `jest-environment-jsdom@29` is now a direct dependency. The unused `jest-resolve` is removed
   - `cssTransform.js`, `fileTransform.js` and a new `graphqlTransform.js` return `{ code }`. Jest 28+ requires this return value. `jest-transform-graphql` is removed. `graphql-tag` moves to `dependencies`. Before, the peer dependency of `jest-transform-graphql` installed it
-  - `sandboxInjectedGlobals` replaces `extraGlobals` as an allowed `jest` override in `package.json`. Jest 30 removed `extraGlobals`. An app that still sets `extraGlobals` gets the unsupported-key error. The app must rename the key to `sandboxInjectedGlobals`
-  - `cra-template-typescript` uses `@types/jest` `^29.5.0`. `@types/jest@30` needs TypeScript 5.1 or later. The template stays on TypeScript 4
+  - `sandboxInjectedGlobals` replaces `extraGlobals` as an allowed `jest` override in `package.json`. Jest 28 renamed `extraGlobals`. An app that still sets `extraGlobals` gets the unsupported-key error. The app must rename the key to `sandboxInjectedGlobals`
+  - `cra-template-typescript` uses `@types/jest` `^29.5.0`. The template stays on TypeScript 4
   - `test.js` resolves `jest-environment-jsdom` from react-scripts itself. `jest-config` no longer depends on it
 
 ## 8.17.0

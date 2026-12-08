@@ -44,7 +44,7 @@ describe('createJestConfig', () => {
 
   it.each([
     ['testTimeout', 1], // never supported
-    ['extraGlobals', ['Math']], // removed in Jest 30
+    ['extraGlobals', ['Math']], // renamed in Jest 28
   ])('exits when the %s override is not supported', (key, value) => {
     const exit = jest.spyOn(process, 'exit').mockImplementation(() => {});
     const error = jest.spyOn(console, 'error').mockImplementation(() => {});

@@ -9,9 +9,9 @@ describe('resolveJestEnvironment', () => {
     );
   });
 
-  it('installs jest-environment-jsdom 30', () => {
+  it('installs jest-environment-jsdom 29', () => {
     expect(require('jest-environment-jsdom/package.json').version).toMatch(
-      /^30\./,
+      /^29\./,
     );
   });
 
