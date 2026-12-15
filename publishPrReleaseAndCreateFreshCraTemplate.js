@@ -45,6 +45,10 @@ const websocketDriverOverride = { 'websocket-driver@<0.8.0': '^0.8.0' }
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 const writeJson = (file, json) => fs.writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`)
 
+// Start from an empty directory, as the CLI's refusal used to guarantee: freshCraTemplateUpdate.sh
+// commits and pushes this directory as fs-webdev/fresh-cra-template, so anything left from an
+// earlier run (node_modules, lockfile, generated files, .git) would be scaffolded into it.
+fs.rmSync(appDir, { recursive: true, force: true })
 runExternalCommandSync('mkdir', ['-p', appDir])
 const appPackageJsonPath = path.join(appDir, 'package.json')
 writeJson(appPackageJsonPath, {
