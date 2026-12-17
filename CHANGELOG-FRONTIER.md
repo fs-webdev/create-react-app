@@ -5,7 +5,7 @@
   - **Every browser has had these natively since 2019 or earlier.** The newest cutoff is `Promise.allSettled`, native since Chrome 76, Firefox 71 and Safari 13
   - **Traffic that still lacks them is about 0.003%.** In Dynatrace RUM for the 7 days to 2026-12-16, roughly 1 in 32,000 non-bounce real-user sessions lacked at least one of the five, and about 90% of those reported implausible user agents ("Samsung 7", "Opera 9 to 12")
   - **Those browsers already cannot run Frontier apps.** A `frontier-app-react` production build ships untranspiled optional chaining in its entry chunk, which needs Chrome 80, Firefox 74 or Safari 13.1, all newer than any browser missing these five
-  - Saves roughly 3 KB gzip per app (estimated by bundling the list on its own, not measured in an app)
+  - Saves about 2.5 KB gzip per app (8.0 KB raw). Measured by building a freshly scaffolded `@fs/cra-template` app with the old and the new list and summing all JavaScript in `build/static/js`
   - This is the first step of the ADR 014 (Polyfills) review. Adding the built-ins that are used but not polyfilled (`findLast`, `toSorted`, `Object.hasOwn`, Set methods) is a separate, later change
 
 ## 8.18.0
