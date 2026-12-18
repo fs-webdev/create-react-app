@@ -1,3 +1,23 @@
+## 8.19.0
+
+- Remove five polyfills from `@fs/react-scripts/polyfills` that supported browsers no longer need: `es.array.flat`, `es.array.flat-map`, `es.object.from-entries`, `es.promise.all-settled` and `es.promise.finally`
+  - **No app change is needed.** `import '@fs/react-scripts/polyfills'` keeps working. `es.array.at`, `es.array.to-reversed`, `intersection-observer` and `resize-observer-polyfill` are still loaded
+  - **Every browser has had these natively since 2019 or earlier.** The newest cutoff is `Promise.allSettled`, native since Chrome 76, Firefox 71 and Safari 13
+  - **Traffic that still lacks them is about 0.003%.** In Dynatrace RUM for the 7 days to 2026-12-16, roughly 1 in 32,000 non-bounce real-user sessions lacked at least one of the five, and about 90% of those reported implausible user agents ("Samsung 7", "Opera 9 to 12")
+  - **Those browsers already cannot run Frontier apps.** A `frontier-app-react` production build ships untranspiled optional chaining in its entry chunk, which needs Chrome 80, Firefox 74 or Safari 13.1, all newer than any browser missing these five
+  - Saves about 2.5 KB gzip per app (8.0 KB raw). Measured by building a freshly scaffolded `@fs/cra-template` app with the old and the new list and summing all JavaScript in `build/static/js`
+  - This is the first step of the ADR 014 (Polyfills) review. Adding the built-ins that are used but not polyfilled (`findLast`, `toSorted`, `Object.hasOwn`, Set methods) is a separate, later change
+
+## 8.18.0
+
+- Render the primary Grail tag values on `window.dtinfo`, next to `appName`, and stamp them onto every New RUM event as `event_properties.<tag>` (today `sid`, `environment` and `fsetgrp_id`)
+  - The values are every `primary_tags.*` entry in the `DT_TAGS` that `@fs/startup` hands its forked workers, with the prefix dropped, so RUM events carry the same strings as the app's back-end records and nothing is derived here. The `primary_tags.*` keys are the ones that outlive the classic decommission; the plain duplicates in `DT_TAGS` are not read. A primary tag startup adds later reaches the page without a react-scripts release
+  - react-scripts does not depend on `@fs/startup`. Released startup 4.4.0 sets `primary_tags.sid` and `primary_tags.environment`; `primary_tags.fsetgrp_id` needs startup 4.5.0, which is not released yet
+  - Only tag names made of lowercase letters, digits and `_` are taken. Each key is set only when `DT_TAGS` carries it (nodemon dev sets no `DT_TAGS`), in the same unconditional block as `appName` (not behind `NODE_ENV` or the RUM flag). Values are JSON-encoded with `<` escaped, so no value can break the inline script
+  - A New RUM (Grail) event modifier copies the set keys from `window.dtinfo` onto every event, including errors, requests and summaries, which metadata capture rules do not reach. It registers when the agent script finishes loading (or at once, if the agent already ran), without polling, reads `window.dtinfo` at event time, returns a new event object and falls back to the original event on any error. It is rendered only in production, where the agent partial is included, and not when no value is set
+  - Per-frontend capture rules on the same keys remain a safety net for the first navigation, which can fire before the modifier registers
+- Override `websocket-driver` to `^0.8.0` and `cross-spawn` to `^7.1.0`, whose older versions JFrog curation blocks at install, and apply the `websocket-driver` override to the app CI scaffolds
+
 ## 8.17.0
 
 - Migrate to the Dynatrace New RUM Experience (RUM on Grail) and load the agent `async`

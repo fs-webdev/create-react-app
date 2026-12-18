@@ -64,12 +64,60 @@
       <%- include('partials/experiments') %>
       <%- include('partials/sentry') %>
       <%- include('partials/clientAppConfig') %>
-      // window.dtinfo is a plain global read by Dynatrace metadata capture rules, so set it
-      // unconditionally and as early as possible. Both RUM Classic and the New RUM Experience can
-      // read it via their own (separately configured) capture rules; gating it on the agent being
-      // loaded meant the async treatments never set it at all.
+      // Read by Dynatrace capture rules, so set unconditionally, before the agent loads.
+      // Every primary_tags.* entry in the DT_TAGS @fs/startup gives its workers (sid, environment,
+      // fsetgrp_id), unprefixed, so RUM events carry the back end's primary Grail tags. The plain
+      // keys in DT_TAGS exist only for classic and are not read.
       if (!window.dtinfo) window.dtinfo = {}
       window.dtinfo.appName = SERVER_DATA.appName
+      <%
+        const dtinfoJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
+        const PRIMARY_TAG = /^primary_tags\.([a-z][a-z0-9_]*)=(.+)$/
+        const dtinfoValues = Object.fromEntries(
+          (process.env.DT_TAGS || '').split(/\s+/)
+            .map((tag) => tag.match(PRIMARY_TAG))
+            .filter(Boolean)
+            .map(([, key, value]) => [key, value])
+        )
+        const dtinfoKeys = Object.keys(dtinfoValues)
+      %>
+      <% for (const key of dtinfoKeys) { %>window.dtinfo.<%= key %> = <%- dtinfoJson(dtinfoValues[key]) %>
+      <% } %>
+      <% if (dtinfoKeys.length && process.env.NODE_ENV === 'production') { %>
+      // Capture rules only reach navigations and user actions; this modifier stamps every event.
+      // addEventModifier exists once the agent script loads, so register then instead of polling.
+      ;(function () {
+        var KEYS = <%- JSON.stringify(Object.keys(dtinfoValues)) %>
+        // The agent drops events when a modifier returns a non-object, so never throw or mutate.
+        function stamp(event) {
+          try {
+            var info = window.dtinfo || {}
+            var extra = {}
+            KEYS.forEach(function (key) {
+              if (info[key]) extra['event_properties.' + key] = info[key]
+            })
+            return Object.assign({}, event, extra)
+          } catch (e) {
+            return event
+          }
+        }
+        var registered = false
+        function register() {
+          var dt = window.dynatrace
+          if (registered || !dt || typeof dt.addEventModifier !== 'function') return
+          registered = true
+          document.removeEventListener('load', register, true)
+          window.removeEventListener('load', register)
+          dt.addEventModifier(stamp)
+        }
+        register()
+        if (!registered) {
+          // Script load events don't bubble, so listen in the capture phase.
+          document.addEventListener('load', register, true)
+          window.addEventListener('load', register)
+        }
+      })()
+      <% } %>
 
       // enableManualPageDetection is a RUM Classic API with no New RUM equivalent — New RUM models
       // navigations / page summaries / view summaries instead. Defer it until dtrum exists rather
