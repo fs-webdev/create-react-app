@@ -2,7 +2,7 @@
 
 - Narrow the `@fs/eslint-config-frontier-react` peer range from `>=10.0.0` to `^11.0.0`
   - `>=10.0.0` accepts every future major, including ones that don't exist yet. react-scripts' webpack ESLint plugin extends specific files from that package (`index.js` and `typescript.js`), so a new major can break `npm start` and `npm run build` without anything failing at install time. `^11.0.0` covers the version react-scripts is known to work with; supporting the next major is its own change once that version exists
-  - Active apps are already on frontier 11, directly or through `@fs/eslint-config-tree`. Repos still on frontier 10 get `ERESOLVE` on their next react-scripts update until they move to 11
+  - Active apps are already on frontier 11, directly or through `@fs/eslint-config-tree`. A repo still on frontier 10 is affected only once its lockfile resolves react-scripts 8.17.1 or later; it then gets `ERESOLVE` until it moves to frontier 11
   - A patch, so apps pick it up through their existing `^8` range
 
 ## 8.17.0
