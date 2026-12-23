@@ -1,3 +1,10 @@
+## 8.17.1
+
+- Narrow the `@fs/eslint-config-frontier-react` peer range from `>=10.0.0` to `^11.0.0`, ahead of frontier 12
+  - The webpack ESLint plugin runs ESLint 8 with an eslintrc `baseConfig` that extends frontier's `index.js` and `typescript.js`. Frontier 12 is flat-config only and removes both files, so an app that installed it would fail `npm start` and `npm run build`. With `^11.0.0`, npm refuses that combination (`ERESOLVE`) instead
+  - Every active app is already on frontier 11, directly or through `@fs/eslint-config-tree` 6/7 (`^11.5.0`). The apps still on frontier 10 (idq-audit-tool, sos-frontend, manager-app and a few others with no recent commits) get `ERESOLVE` on their next react-scripts update until they move to frontier 11
+  - Shipped as a patch on purpose: apps take it through their existing `^8` range, which is what makes the guard work. A react-scripts release that supports frontier 12 (ESLint 9 and flat config) widens the range again
+
 ## 8.17.0
 
 - Migrate to the Dynatrace New RUM Experience (RUM on Grail) and load the agent `async`
