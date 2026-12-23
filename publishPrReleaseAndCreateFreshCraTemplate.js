@@ -39,9 +39,10 @@ const templateName = '@fs/cra-template'
 // Do what `npx create-react-app --scripts-version ... --template ...` does, except write `overrides`
 // into package.json before the first install. The CLI installs react-scripts straight after writing
 // a bare package.json, so there is no other point to add them, and it refuses a directory that
-// already has one. jfrog curation blocks websocket-driver 0.7.5 (GHSA-v36f-rjg3-3v46), which comes
-// in via webpack-dev-server 4 -> sockjs; apps carry the same override, and @fs/cra-template's
-// package.json, which init.js copies over this one, has it too.
+// already has one. jfrog curation blocks websocket-driver below 0.8.3 (GHSA-v36f-rjg3-3v46), which
+// comes in via webpack-dev-server 4 -> sockjs. This override is what lets that first install pass.
+// init.js later copies the template's template/package.json, which carries the same override, over
+// this file, so the template's own overrides cover the installs after that.
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 const writeJson = (file, json) => fs.writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`)
 
