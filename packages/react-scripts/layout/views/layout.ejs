@@ -89,15 +89,15 @@
       // Capture rules only reach navigations and user actions; this modifier stamps every event.
       // addEventModifier exists once the agent script loads, so register then instead of polling.
       ;(function () {
+        // The values are set on SERVER_DATA above and never change, so the properties are built once.
         var KEYS = <%- JSON.stringify(rumTagKeys) %>
+        var extra = {}
+        KEYS.forEach(function (key) {
+          extra['event_properties.' + key] = SERVER_DATA[key]
+        })
         // The agent drops events when a modifier returns a non-object, so never throw or mutate.
         function stamp(event) {
           try {
-            var serverData = window.SERVER_DATA || {}
-            var extra = {}
-            KEYS.forEach(function (key) {
-              if (serverData[key]) extra['event_properties.' + key] = serverData[key]
-            })
             return Object.assign({}, event, extra)
           } catch (e) {
             return event
