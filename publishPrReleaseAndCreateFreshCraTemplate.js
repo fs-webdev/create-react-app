@@ -34,19 +34,58 @@ const tmpDir = `${process.env.HOME}/tmp`
 
 const appDir = path.join(tmpDir, 'fresh-cra-template')
 
-runExternalCommandSync('mkdir', ['-p', tmpDir])
+const templateName = '@fs/cra-template'
+
+// Do what `npx create-react-app --scripts-version ... --template ...` does, except write `overrides`
+// into package.json before the first install. The CLI installs react-scripts straight after writing
+// a bare package.json, so there is no other point to add them, and it refuses a directory that
+// already has one. jfrog curation blocks websocket-driver 0.7.5 (GHSA-v36f-rjg3-3v46), which comes
+// in via webpack-dev-server 4 -> sockjs; apps carry the same override, and @fs/cra-template's
+// package.json, which init.js copies over this one, has it too.
+const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'))
+const writeJson = (file, json) => fs.writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`)
+
+runExternalCommandSync('mkdir', ['-p', appDir])
+const appPackageJsonPath = path.join(appDir, 'package.json')
+writeJson(appPackageJsonPath, {
+  name: 'fresh-cra-template',
+  version: '0.1.0',
+  private: true,
+  overrides: { 'websocket-driver@<0.8.0': '^0.8.0' },
+})
 runExternalCommandSync(
-  'npx',
+  'npm',
   [
-    'create-react-app',
-    'fresh-cra-template',
-    '--use-npm',
-    '--scripts-version',
+    'install',
+    '--no-audit',
+    '--save',
+    '--save-exact',
+    '--loglevel',
+    'error',
+    'react',
+    'react-dom',
     `@fs/react-scripts@${newVersion}`,
-    '--template',
-    '@fs/cra-template',
+    templateName,
   ],
-  { cwd: tmpDir }
+  { cwd: appDir }
+)
+
+// The CLI then widens react and react-dom to caret ranges and hands off to react-scripts' init.js.
+const appPackageJson = readJson(appPackageJsonPath)
+for (const dep of ['react', 'react-dom']) {
+  appPackageJson.dependencies[dep] = `^${appPackageJson.dependencies[dep]}`
+}
+writeJson(appPackageJsonPath, appPackageJson)
+
+runExternalCommandSync(
+  'node',
+  [
+    '-e',
+    "require('@fs/react-scripts/scripts/init.js').apply(null, JSON.parse(process.argv[1]))",
+    '--',
+    JSON.stringify([appDir, 'fresh-cra-template', false, tmpDir, templateName]),
+  ],
+  { cwd: appDir }
 )
 
 // create-react-app does not fail when the template's dependency install fails: init.js logs
