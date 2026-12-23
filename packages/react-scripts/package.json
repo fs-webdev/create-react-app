@@ -1,6 +1,6 @@
 {
   "name": "@fs/react-scripts",
-  "version": "8.17.0",
+  "version": "8.17.1",
   "upstreamVersion": "5.0.1",
   "description": "Configuration and scripts for Create React App.",
   "repository": {
@@ -143,7 +143,7 @@
     "fsevents": "^2.3.2"
   },
   "peerDependencies": {
-    "@fs/eslint-config-frontier-react": ">=10.0.0",
+    "@fs/eslint-config-frontier-react": "^11.0.0",
     "react": ">= 16",
     "typescript": "^3.2.1 || ^4 || ^5 || ^6"
   },

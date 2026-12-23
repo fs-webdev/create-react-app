@@ -1,3 +1,7 @@
+## 8.17.1
+
+- Narrow the `@fs/eslint-config-frontier-react` peer range from `>=10.0.0` to `^11.0.0`, so react-scripts supports one major of the config at a time
+
 ## 8.17.0
 
 - Migrate to the Dynatrace New RUM Experience (RUM on Grail) and load the agent `async`
