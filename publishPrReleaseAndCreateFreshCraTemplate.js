@@ -46,7 +46,9 @@ const templateName = '@fs/cra-template'
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 const writeJson = (file, json) => fs.writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`)
 
-runExternalCommandSync('mkdir', ['-p', appDir])
+// Start from an empty directory, as the CLI requires, so a rerun doesn't reuse an earlier scaffold.
+fs.rmSync(appDir, { recursive: true, force: true })
+fs.mkdirSync(appDir, { recursive: true })
 const appPackageJsonPath = path.join(appDir, 'package.json')
 writeJson(appPackageJsonPath, {
   name: 'fresh-cra-template',
