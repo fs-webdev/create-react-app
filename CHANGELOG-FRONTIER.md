@@ -1,3 +1,10 @@
+## 9.0.0
+
+- **Breaking:** remove the built-in ESLint linting. `start` and `build` no longer run `eslint-webpack-plugin`, so lint errors and warnings no longer show in the dev server, error overlay or build output
+  - Apps run ESLint themselves, with an ESLint 9 flat config from `@fs/eslint-config-frontier-react` 12 (or `@fs/eslint-config-tree` 8) and their own `lint` script
+  - Drop the `@fs/eslint-config-frontier-react` peer (`^11` since 8.17.1), and the `eslint` and `eslint-webpack-plugin` dependencies, so apps can take frontier 12 without `overrides`
+  - `DISABLE_ESLINT_PLUGIN` is ignored and can be removed. `init` and `eject` no longer add an `eslintConfig` to `package.json`
+
 ## 8.17.1
 
 - Narrow the `@fs/eslint-config-frontier-react` peer range from `>=10.0.0` to `^11.0.0`, so react-scripts supports one major of the config at a time

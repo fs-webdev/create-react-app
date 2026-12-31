@@ -10,6 +10,10 @@ Please refer to its documentation:
 
 This fork includes additional features for FamilySearch development:
 
+### Linting
+
+Since 9.0.0, `react-scripts start` and `build` don't run ESLint. Apps lint themselves with their own `eslint.config.mjs` (ESLint 9 flat config) from `@fs/eslint-config-frontier-react` 12, or `@fs/eslint-config-tree` 8 for Tree apps, and a `lint` script such as `eslint .`. `DISABLE_ESLINT_PLUGIN` no longer does anything and can be removed.
+
 ### Conditional Test Execution
 
 Run acceptance tests only when test directories change, skipping when source code also changes. This speeds up CI/CD pipelines by running only relevant tests.
