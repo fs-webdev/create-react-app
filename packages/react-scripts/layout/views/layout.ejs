@@ -79,12 +79,6 @@
       %>
       <% for (const key of rumTagKeys) { %>SERVER_DATA.<%= key %> = <%- serverDataJson(rumTagValue(key)) %>
       <% } %>
-      // window.dtinfo is a plain global read by Dynatrace metadata capture rules, so set it
-      // unconditionally and as early as possible. Both RUM Classic and the New RUM Experience can
-      // read it via their own (separately configured) capture rules; gating it on the agent being
-      // loaded meant the async treatments never set it at all.
-      if (!window.dtinfo) window.dtinfo = {}
-      window.dtinfo.appName = SERVER_DATA.appName
       <% if (rumTagKeys.length && process.env.NODE_ENV === 'production') { %>
       // Capture rules only reach navigations and user actions; this modifier stamps every event.
       // addEventModifier exists once the agent script loads, so register then instead of polling.
